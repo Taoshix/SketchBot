@@ -1,10 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Text;
-using System.Net;
 using System.Threading.Tasks;
-using DiscordBotsList.Api;
-using System.IO;
 using Newtonsoft.Json;
 using System.Net.Http;
 
@@ -12,19 +8,43 @@ namespace SketchBot.Models
 {
     public static class DiscordBots
     {
+        private static readonly HttpClient DblHttpClient = new HttpClient();
+
         public static async Task UpdateDblStatsAsync(int servercount, ulong botId)
         {
+            Config config = Config.Load();
+            if (string.IsNullOrWhiteSpace(config.DblApiKey))
+            {
+                Console.WriteLine("Top.gg stats update skipped: SKETCHBOT_DBL_API_KEY is not configured.");
+                return;
+            }
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"https://top.gg/api/bots/{botId}/stats");
+            request.Headers.TryAddWithoutValidation("Authorization", config.DblApiKey);
+            request.Content = new StringContent(
+                JsonConvert.SerializeObject(new { server_count = servercount }),
+                Encoding.UTF8,
+                "application/json");
+
             try
             {
-                Config config = Config.Load();
-                AuthDiscordBotListApi DblApi = new AuthDiscordBotListApi(botId,
-                    config.DblApiKey);
-                var me = await DblApi.GetMeAsync();
-                await me.UpdateStatsAsync(servercount);
+                using var response = await DblHttpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    if (responseBody.Length > 500)
+                    {
+                        responseBody = responseBody.Substring(0, 500);
+                    }
+                    Console.WriteLine(
+                        $"Top.gg stats update failed with HTTP {(int)response.StatusCode} ({response.StatusCode}): {responseBody}");
+                }
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                Console.WriteLine(ex.ToString());
+                Console.WriteLine($"Top.gg stats update request failed: {ex.Message}");
             }
         }
         public static async Task UpdateDiscordBotsGgStatsAsync(int servercount, ulong botId)
