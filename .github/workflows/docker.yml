@@ -32,6 +32,10 @@ jobs:
           file: Dockerfile
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          secrets: |
+            id=sixlabors_license_key,env=SIXLABORS_LICENSE_KEY
+        env:
+          SIXLABORS_LICENSE_KEY: ${{ secrets.SIXLABORS_LICENSE_KEY }}
 
       # Optionally, build with docker-compose
       # - name: Build with Docker Compose

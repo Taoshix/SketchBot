@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      secrets:
+        - sixlabors_license_key
     image: ghcr.io/taoshix/sketchbot:latest
     container_name: sketchbot
     restart: always
@@ -35,3 +37,6 @@ services:
       - "2333:2333"
     volumes:
       - ./SketchBot/LavaLink/application.yml:/lavalink/application.yml
+secrets:
+  sixlabors_license_key:
+    file: ./sixlabors.lic

@@ -201,31 +201,25 @@ namespace SketchBot.TextBasedModules
                 {
                     try
                     {
-                        
                         var photoBytes = await client.GetByteArrayAsync(fileUrl);
                         using var stream = new MemoryStream();
                         using (SixLabors.ImageSharp.Image image = SixLabors.ImageSharp.Image.Load(photoBytes))
                         {
-                            //float padding = 10f;
-                            //float textMaxWidth = image.Width - (padding * 2);
                             var textOptions = new RichTextOptions(SystemFonts.CreateFont("Ubuntu", 26))
                             {
                                 Origin = new System.Numerics.Vector2(20, 20)
                             };
                             image.Mutate(x => x.Paint(canvas => canvas.DrawText(textOptions, text.AsSpan(), Brushes.Solid(SixLabors.ImageSharp.Color.Black), null)));
                             image.Save(stream, encoder);
-
-                            image.Dispose();
                         }
                         stream.Position = 0;
-                        await Context.Channel.SendFileAsync(stream, $"ImageText.png");
+                        await Context.Channel.SendFileAsync(stream, "ImageText.png");
                         await stream.FlushAsync();
-                        stream.Dispose();
                     }
                     catch (Exception ex)
                     {
                         await ReplyAsync($"Unable to download the image or verify the url" +
-                            $"\n{ex.GetType().ToString()}: {ex.Message}" +
+                            $"\n{ex.GetType()}: {ex.Message}" +
                             $"\n{ex.StackTrace}");
                     }
                 }

@@ -817,5 +817,6 @@ namespace SketchBot.InteractionBasedModules
                 await FollowupAsync($"Unable to download the image or verify the url\n{ex.GetType()}: {ex.Message}");
             }
         }
+
     }
 }

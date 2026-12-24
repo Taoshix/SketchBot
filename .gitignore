@@ -402,3 +402,5 @@ FodyWeavers.xsd
 **/*.bat
 
 .env
+sixlabors-license-key.txt
+sixlabors.lic
