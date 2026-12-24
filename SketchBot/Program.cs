@@ -73,7 +73,7 @@ namespace SketchBot
             {
                 LogLevel = LogSeverity.Info,
                 AlwaysDownloadUsers = true,
-                GatewayIntents = GatewayIntents.AllUnprivileged | GatewayIntents.GuildMembers
+                GatewayIntents = GatewayIntents.AllUnprivileged
             });
             _provider = new ServiceCollection()
                 .AddSingleton(_client)

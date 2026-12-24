@@ -208,7 +208,11 @@ namespace SketchBot.TextBasedModules
                         {
                             //float padding = 10f;
                             //float textMaxWidth = image.Width - (padding * 2);
-                            image.Mutate(x => x.DrawText(text, SystemFonts.CreateFont("Ubuntu", 26), SixLabors.ImageSharp.Color.Black, new PointF(20, 20)));//SystemFonts.CreateFont("Ubuntu", 26), Rgba32, new PointF(20, 20)));//, new TextGraphicsOptions(true) {WrapTextWidth = textMaxWidth,VerticalAlignment = VerticalAlignment.Top,HorizontalAlignment = HorizontalAlignment.Left });
+                            var textOptions = new RichTextOptions(SystemFonts.CreateFont("Ubuntu", 26))
+                            {
+                                Origin = new System.Numerics.Vector2(20, 20)
+                            };
+                            image.Mutate(x => x.Paint(canvas => canvas.DrawText(textOptions, text.AsSpan(), Brushes.Solid(SixLabors.ImageSharp.Color.Black), null)));
                             image.Save(stream, encoder);
 
                             image.Dispose();
